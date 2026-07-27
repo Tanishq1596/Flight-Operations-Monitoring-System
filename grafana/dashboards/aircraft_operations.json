@@ -1,0 +1,133 @@
+{
+  "title": "Aircraft Movement Operations",
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "10s",
+  "time": {"from": "now-4h", "to": "now"},
+  "timepicker": {"refresh_intervals": ["5s", "10s", "30s", "1m", "5m"]},
+  "panels": [
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "Currently Active Aircraft",
+      "datasource": {"type": "grafana-postgresql-datasource", "uid": "P7DD6CFBDC7BF5B18"},
+      "gridPos": {"h": 4, "w": 6, "x": 0, "y": 0},
+      "targets": [{"rawSql": "SELECT count(*) AS active_aircraft FROM current_aircraft_state WHERE last_observed_at > now() - interval '5 minutes';", "format": "table"}]
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "Airborne Aircraft",
+      "datasource": {"type": "grafana-postgresql-datasource", "uid": "P7DD6CFBDC7BF5B18"},
+      "gridPos": {"h": 4, "w": 6, "x": 6, "y": 0},
+      "targets": [{"rawSql": "SELECT count(*) AS airborne FROM current_aircraft_state WHERE movement_status <> 'ON_GROUND' AND last_observed_at > now() - interval '5 minutes';", "format": "table"}]
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "Aircraft On Ground",
+      "datasource": {"type": "grafana-postgresql-datasource", "uid": "P7DD6CFBDC7BF5B18"},
+      "gridPos": {"h": 4, "w": 6, "x": 12, "y": 0},
+      "targets": [{"rawSql": "SELECT count(*) AS on_ground FROM current_aircraft_state WHERE movement_status = 'ON_GROUND' AND last_observed_at > now() - interval '5 minutes';", "format": "table"}]
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "Open Alerts",
+      "datasource": {"type": "grafana-postgresql-datasource", "uid": "P7DD6CFBDC7BF5B18"},
+      "gridPos": {"h": 4, "w": 6, "x": 18, "y": 0},
+      "targets": [{"rawSql": "SELECT count(*) AS alerts FROM aircraft_alerts WHERE alert_time > now() - interval '30 minutes';", "format": "table"}]
+    },
+    {
+      "id": 5,
+      "type": "timeseries",
+      "title": "Aircraft Count By Region",
+      "datasource": {"type": "grafana-postgresql-datasource", "uid": "P7DD6CFBDC7BF5B18"},
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 4},
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "fillOpacity": 0,
+            "showPoints": "always",
+            "pointSize": 5
+          }
+        },
+        "overrides": [
+          {"matcher": {"id": "byName", "options": "A-series"}, "properties": [{"id": "displayName", "value": "ZONE_MUMBAI_AIRPORT"}]},
+          {"matcher": {"id": "byName", "options": "B-series"}, "properties": [{"id": "displayName", "value": "ZONE_MUMBAI_NORTH"}]},
+          {"matcher": {"id": "byName", "options": "C-series"}, "properties": [{"id": "displayName", "value": "ZONE_PUNE"}]},
+          {"matcher": {"id": "byName", "options": "D-series"}, "properties": [{"id": "displayName", "value": "ZONE_WESTERN_CORRIDOR"}]},
+          {"matcher": {"id": "byName", "options": "E-series"}, "properties": [{"id": "displayName", "value": "OUTSIDE_DEFINED_ZONES"}]}
+        ]
+      },
+      "targets": [
+        {"refId": "A", "alias": "ZONE_MUMBAI_AIRPORT", "legendFormat": "ZONE_MUMBAI_AIRPORT", "rawSql": "SELECT window_start AS time, aircraft_count::double precision AS \"ZONE_MUMBAI_AIRPORT\" FROM regional_airspace_metrics WHERE region_id = 'ZONE_MUMBAI_AIRPORT' AND $__timeFilter(window_start) ORDER BY window_start;", "format": "time_series"},
+        {"refId": "B", "alias": "ZONE_MUMBAI_NORTH", "legendFormat": "ZONE_MUMBAI_NORTH", "rawSql": "SELECT window_start AS time, aircraft_count::double precision AS \"ZONE_MUMBAI_NORTH\" FROM regional_airspace_metrics WHERE region_id = 'ZONE_MUMBAI_NORTH' AND $__timeFilter(window_start) ORDER BY window_start;", "format": "time_series"},
+        {"refId": "C", "alias": "ZONE_PUNE", "legendFormat": "ZONE_PUNE", "rawSql": "SELECT window_start AS time, aircraft_count::double precision AS \"ZONE_PUNE\" FROM regional_airspace_metrics WHERE region_id = 'ZONE_PUNE' AND $__timeFilter(window_start) ORDER BY window_start;", "format": "time_series"},
+        {"refId": "D", "alias": "ZONE_WESTERN_CORRIDOR", "legendFormat": "ZONE_WESTERN_CORRIDOR", "rawSql": "SELECT window_start AS time, aircraft_count::double precision AS \"ZONE_WESTERN_CORRIDOR\" FROM regional_airspace_metrics WHERE region_id = 'ZONE_WESTERN_CORRIDOR' AND $__timeFilter(window_start) ORDER BY window_start;", "format": "time_series"},
+        {"refId": "E", "alias": "OUTSIDE_DEFINED_ZONES", "legendFormat": "OUTSIDE_DEFINED_ZONES", "rawSql": "SELECT window_start AS time, aircraft_count::double precision AS \"OUTSIDE_DEFINED_ZONES\" FROM regional_airspace_metrics WHERE region_id = 'OUTSIDE_DEFINED_ZONES' AND $__timeFilter(window_start) ORDER BY window_start;", "format": "time_series"}
+      ]
+    },
+    {
+      "id": 6,
+      "type": "timeseries",
+      "title": "Average Speed By Region",
+      "datasource": {"type": "grafana-postgresql-datasource", "uid": "P7DD6CFBDC7BF5B18"},
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 4},
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "fillOpacity": 0,
+            "showPoints": "always",
+            "pointSize": 5
+          }
+        },
+        "overrides": [
+          {"matcher": {"id": "byName", "options": "A-series"}, "properties": [{"id": "displayName", "value": "ZONE_MUMBAI_AIRPORT"}]},
+          {"matcher": {"id": "byName", "options": "B-series"}, "properties": [{"id": "displayName", "value": "ZONE_MUMBAI_NORTH"}]},
+          {"matcher": {"id": "byName", "options": "C-series"}, "properties": [{"id": "displayName", "value": "ZONE_PUNE"}]},
+          {"matcher": {"id": "byName", "options": "D-series"}, "properties": [{"id": "displayName", "value": "ZONE_WESTERN_CORRIDOR"}]},
+          {"matcher": {"id": "byName", "options": "E-series"}, "properties": [{"id": "displayName", "value": "OUTSIDE_DEFINED_ZONES"}]}
+        ]
+      },
+      "targets": [
+        {"refId": "A", "alias": "ZONE_MUMBAI_AIRPORT", "legendFormat": "ZONE_MUMBAI_AIRPORT", "rawSql": "SELECT window_start AS time, average_velocity_mps::double precision AS \"ZONE_MUMBAI_AIRPORT\" FROM regional_airspace_metrics WHERE region_id = 'ZONE_MUMBAI_AIRPORT' AND $__timeFilter(window_start) ORDER BY window_start;", "format": "time_series"},
+        {"refId": "B", "alias": "ZONE_MUMBAI_NORTH", "legendFormat": "ZONE_MUMBAI_NORTH", "rawSql": "SELECT window_start AS time, average_velocity_mps::double precision AS \"ZONE_MUMBAI_NORTH\" FROM regional_airspace_metrics WHERE region_id = 'ZONE_MUMBAI_NORTH' AND $__timeFilter(window_start) ORDER BY window_start;", "format": "time_series"},
+        {"refId": "C", "alias": "ZONE_PUNE", "legendFormat": "ZONE_PUNE", "rawSql": "SELECT window_start AS time, average_velocity_mps::double precision AS \"ZONE_PUNE\" FROM regional_airspace_metrics WHERE region_id = 'ZONE_PUNE' AND $__timeFilter(window_start) ORDER BY window_start;", "format": "time_series"},
+        {"refId": "D", "alias": "ZONE_WESTERN_CORRIDOR", "legendFormat": "ZONE_WESTERN_CORRIDOR", "rawSql": "SELECT window_start AS time, average_velocity_mps::double precision AS \"ZONE_WESTERN_CORRIDOR\" FROM regional_airspace_metrics WHERE region_id = 'ZONE_WESTERN_CORRIDOR' AND $__timeFilter(window_start) ORDER BY window_start;", "format": "time_series"},
+        {"refId": "E", "alias": "OUTSIDE_DEFINED_ZONES", "legendFormat": "OUTSIDE_DEFINED_ZONES", "rawSql": "SELECT window_start AS time, average_velocity_mps::double precision AS \"OUTSIDE_DEFINED_ZONES\" FROM regional_airspace_metrics WHERE region_id = 'OUTSIDE_DEFINED_ZONES' AND $__timeFilter(window_start) ORDER BY window_start;", "format": "time_series"}
+      ]
+    },
+    {
+      "id": 7,
+      "type": "table",
+      "title": "Latest Aircraft State",
+      "datasource": {"type": "grafana-postgresql-datasource", "uid": "P7DD6CFBDC7BF5B18"},
+      "gridPos": {"h": 9, "w": 14, "x": 0, "y": 12},
+      "targets": [{"refId": "A", "format": "table", "rawQuery": true, "editorMode": "code", "datasource": {"type": "grafana-postgresql-datasource", "uid": "P7DD6CFBDC7BF5B18"}, "rawSql": "SELECT icao24 AS \"ICAO24\", callsign AS \"Callsign\", latitude AS \"Latitude\", longitude AS \"Longitude\", altitude_m AS \"Altitude m\", velocity_mps AS \"Velocity mps\", movement_status AS \"Movement Status\", region_id AS \"Region\", last_observed_at AS \"Last Observed\" FROM current_aircraft_state ORDER BY last_observed_at DESC LIMIT 50;"}]
+    },
+    {
+      "id": 8,
+      "type": "table",
+      "title": "Recent Operational Alerts",
+      "datasource": {"type": "grafana-postgresql-datasource", "uid": "P7DD6CFBDC7BF5B18"},
+      "gridPos": {"h": 9, "w": 10, "x": 14, "y": 12},
+      "targets": [{"refId": "A", "format": "table", "rawQuery": true, "editorMode": "code", "datasource": {"type": "grafana-postgresql-datasource", "uid": "P7DD6CFBDC7BF5B18"}, "rawSql": "SELECT alert_time AS \"Alert Time\", icao24 AS \"ICAO24\", alert_type AS \"Alert Type\", severity AS \"Severity\", details AS \"Details\" FROM aircraft_alerts ORDER BY alert_time DESC LIMIT 50;"}]
+    },
+    {
+      "id": 9,
+      "type": "table",
+      "title": "Possible Takeoff/Landing Transitions",
+      "datasource": {"type": "grafana-postgresql-datasource", "uid": "P7DD6CFBDC7BF5B18"},
+      "gridPos": {"h": 7, "w": 24, "x": 0, "y": 21},
+      "targets": [{"refId": "A", "format": "table", "rawQuery": true, "editorMode": "code", "datasource": {"type": "grafana-postgresql-datasource", "uid": "P7DD6CFBDC7BF5B18"}, "rawSql": "SELECT transition_time AS \"Transition Time\", icao24 AS \"ICAO24\", transition_type AS \"Transition Type\", previous_on_ground AS \"Previous On Ground\", current_on_ground AS \"Current On Ground\" FROM aircraft_transitions ORDER BY transition_time DESC LIMIT 50;"}]
+    }
+  ]
+}

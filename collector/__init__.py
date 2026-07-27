@@ -1,0 +1,1 @@
+"""OpenSky aircraft state collector."""

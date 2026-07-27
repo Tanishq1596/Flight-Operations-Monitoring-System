@@ -1,0 +1,16 @@
+apiVersion: 1
+
+datasources:
+  - name: Aircraft PostgreSQL
+    type: postgres
+    uid: P7DD6CFBDC7BF5B18
+    isDefault: true
+    access: proxy
+    url: ${POSTGRES_HOST}:${POSTGRES_PORT}
+    database: ${POSTGRES_DB}
+    user: ${POSTGRES_USER}
+    secureJsonData:
+      password: ${POSTGRES_PASSWORD}
+    jsonData:
+      sslmode: disable
+      postgresVersion: 1600

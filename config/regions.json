@@ -1,0 +1,39 @@
+{
+  "bounding_box": {
+    "name": "MUMBAI_PUNE_CORRIDOR",
+    "min_latitude": 18.40,
+    "max_latitude": 19.60,
+    "min_longitude": 72.60,
+    "max_longitude": 73.95
+  },
+  "zones": [
+    {
+      "region_id": "ZONE_MUMBAI_AIRPORT",
+      "min_latitude": 18.85,
+      "max_latitude": 19.18,
+      "min_longitude": 72.72,
+      "max_longitude": 73.02
+    },
+    {
+      "region_id": "ZONE_MUMBAI_NORTH",
+      "min_latitude": 19.18,
+      "max_latitude": 19.60,
+      "min_longitude": 72.70,
+      "max_longitude": 73.25
+    },
+    {
+      "region_id": "ZONE_PUNE",
+      "min_latitude": 18.40,
+      "max_latitude": 18.75,
+      "min_longitude": 73.65,
+      "max_longitude": 73.95
+    },
+    {
+      "region_id": "ZONE_WESTERN_CORRIDOR",
+      "min_latitude": 18.55,
+      "max_latitude": 19.25,
+      "min_longitude": 73.00,
+      "max_longitude": 73.70
+    }
+  ]
+}
