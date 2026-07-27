@@ -4,6 +4,16 @@ A local, end-to-end streaming data platform for monitoring live aircraft movemen
 
 The project focuses on aircraft movement and airspace activity. OpenSky does not provide airline schedules, gates, passengers, or confirmed departure and arrival events.
 
+## Live Dashboard
+
+The Grafana dashboard refreshes every 10 seconds from the PostgreSQL serving layer. The overview combines current aircraft KPIs with five-minute regional count and average-speed windows.
+
+![Live aircraft operations dashboard with KPIs and regional metrics](docs/screenshots/dashboard-overview.png)
+
+Record-level panels expose the latest aircraft state, generated operational alerts, and possible takeoff or landing transitions.
+
+![Aircraft state, operational alerts, and movement transitions](docs/screenshots/dashboard-operations.png)
+
 ## Architecture
 
 ```mermaid
