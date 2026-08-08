@@ -27,9 +27,8 @@ flowchart LR
     F --> H[(Gold Parquet)]
     F --> I[(PostgreSQL)]
     I --> J[Grafana]
-    K[Airflow] --> L[Daily Quality and Summary Jobs]
-    L --> G
-    L --> I
+    G --> K[Optional Daily Spark Summary]
+    K --> I
 ```
 
 ## What It Does
@@ -45,7 +44,7 @@ flowchart LR
 - Recomputes affected five-minute windows from deduplicated Silver data.
 - Upserts current aircraft state, regional metrics, alerts, and movement transitions into PostgreSQL.
 - Serves a nine-panel Grafana dashboard with 10-second refresh.
-- Runs daily partition checks, reconciliation, reporting, and idempotent summary aggregation through Airflow.
+- Supports an optional, idempotent daily summary Spark job that can be run on demand.
 
 ## Processing Layers
 
@@ -72,7 +71,6 @@ The complete pipeline was tested locally without Docker. A live run confirmed:
 - continuous Bronze, Silver, and Gold Parquet writes
 - current-state and regional-metric updates in PostgreSQL
 - Grafana dashboard refresh every 10 seconds
-- Airflow DAG import and scheduler health
 - checkpoint recovery after service restarts
 
 Aircraft availability varies with OpenSky coverage and traffic in the selected area.
@@ -83,7 +81,6 @@ Aircraft availability varies with OpenSky coverage and traffic in the selected a
 - Apache Kafka 2.7
 - Apache Spark 4.1 Structured Streaming
 - PostgreSQL
-- Apache Airflow 2.11
 - Grafana 11
 - OpenSky Network API
 
@@ -98,10 +95,9 @@ This project intentionally runs each service directly on the host and does not u
 - Apache Kafka
 - Apache Spark 4.1.x
 - PostgreSQL
-- Apache Airflow
 - Grafana
 
-Make `spark-submit`, `airflow`, and the Kafka command-line tools available on `PATH`, or configure their locations in `.env`.
+Make `spark-submit` and the Kafka command-line tools available on `PATH`, or configure their locations in `.env`.
 
 The all-in-one launcher uses the configurable `POSTGRES_HOME`, `POSTGRES_DATA_DIR`, `GRAFANA_HOME`, and `KAFKA_HOME` paths from `.env`. The defaults expect local distributions under `.local/` and a Kafka installation in your home directory.
 
@@ -120,12 +116,11 @@ Add your OpenSky client ID and secret to `.env`. The default coordinates cover t
 ./scripts/start_all.sh
 ```
 
-The launcher starts PostgreSQL, ZooKeeper, Kafka, Grafana, Airflow, both Spark streams, and the OpenSky collector. It also creates Kafka topics and initializes the PostgreSQL schema.
+The launcher starts PostgreSQL, ZooKeeper, Kafka, Grafana, both Spark streams, and the OpenSky collector. It also creates Kafka topics and initializes the PostgreSQL schema.
 
 Open:
 
 - Grafana: `http://localhost:3000`
-- Airflow: `http://localhost:8080`
 
 ### 3. Stop the platform
 
@@ -160,7 +155,6 @@ Build a daily summary manually:
 ## Project Structure
 
 ```text
-airflow/dags/          Daily orchestration and quality workflow
 collector/             OpenSky polling and Kafka publishing
 config/                Geographic region definitions
 grafana/               Dashboard and datasource provisioning

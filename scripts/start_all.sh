@@ -100,18 +100,6 @@ start_service grafana env \
   --packaging=tar
 wait_for_port 3000 Grafana 45
 
-start_service airflow env \
-  AIRFLOW_HOME="$PROJECT_DIR/data/airflow" \
-  AIRCRAFT_PROJECT_HOME="$PROJECT_DIR" \
-  LAKEHOUSE_PATH="$PROJECT_DIR/data/lakehouse" \
-  POSTGRES_HOST=localhost \
-  POSTGRES_PORT=5432 \
-  POSTGRES_DB=aircraft_ops \
-  POSTGRES_USER=aircraft \
-  POSTGRES_PASSWORD=aircraft \
-  airflow standalone
-wait_for_port 8080 Airflow 90
-
 start_service bronze env \
   SPARK_CHECKPOINT_PATH="$PROJECT_DIR/data/checkpoints/live-presentation-bronze" \
   bash "$PROJECT_DIR/scripts/run_bronze_stream.sh"
@@ -123,7 +111,6 @@ start_service collector bash "$PROJECT_DIR/scripts/run_collector.sh"
 echo
 echo "All project services have been started."
 echo "Grafana: http://localhost:3000"
-echo "Airflow: http://localhost:8080"
 echo "Grafana login: admin / admin"
 echo "Logs: $PROJECT_DIR/logs/"
 echo

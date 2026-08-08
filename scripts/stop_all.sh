@@ -49,7 +49,6 @@ echo "Stopping the Aircraft Monitoring Platform..."
 stop_service collector
 stop_service silver_gold
 stop_service bronze
-stop_service airflow
 stop_service grafana
 stop_service kafka
 stop_service zookeeper
@@ -64,9 +63,9 @@ else
 fi
 
 echo
-if ss -ltn | grep -Eq ':(2181|3000|5432|8080|9092)[[:space:]]'; then
+if ss -ltn | grep -Eq ':(2181|3000|5432|9092)[[:space:]]'; then
   echo "Warning: at least one project port is still open:"
-  ss -ltnp | grep -E ':(2181|3000|5432|8080|9092)[[:space:]]' || true
+  ss -ltnp | grep -E ':(2181|3000|5432|9092)[[:space:]]' || true
 else
   echo "All project ports are closed."
 fi
