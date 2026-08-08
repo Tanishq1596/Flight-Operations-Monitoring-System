@@ -24,8 +24,7 @@ flowchart LR
     D --> E[(Bronze Parquet)]
     E --> F[Spark Silver and Gold Stream]
     F --> G[(Silver Parquet)]
-    F --> H[(Gold Parquet)]
-    F --> I[(PostgreSQL)]
+    F --> I[(Gold PostgreSQL)]
     I --> J[Grafana]
     G --> K[Optional Daily Spark Summary]
     K --> I
@@ -52,7 +51,7 @@ flowchart LR
 | --- | --- | --- |
 | Bronze | Raw Kafka payload, topic, partition, offset, and ingestion time | Parquet |
 | Silver | Validated, deduplicated, classified, and region-tagged observations | Parquet |
-| Gold | Five-minute operational aggregates | Parquet and PostgreSQL |
+| Gold | Five-minute operational aggregates and serving tables | PostgreSQL |
 
 The serving database contains:
 
@@ -68,7 +67,7 @@ The complete pipeline was tested locally without Docker. A live run confirmed:
 
 - authenticated OpenSky collection for the Mumbai-Pune corridor
 - new Kafka offsets on each successful polling cycle
-- continuous Bronze, Silver, and Gold Parquet writes
+- continuous Bronze and Silver Parquet writes
 - current-state and regional-metric updates in PostgreSQL
 - Grafana dashboard refresh every 10 seconds
 - checkpoint recovery after service restarts

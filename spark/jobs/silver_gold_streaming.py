@@ -4,17 +4,15 @@ import sys
 import psycopg2
 from psycopg2.extras import execute_batch
 from pyspark.sql import SparkSession
-from pyspark.sql.functions import col, current_timestamp, floor, lit, max as spark_max, min as spark_min, struct, to_json
+from pyspark.sql.functions import col, current_timestamp, floor, lit, max as spark_max, min as spark_min
 from pyspark.sql.types import IntegerType, LongType, StringType, StructField, StructType, TimestampType
 
 from spark.common.transformations import (
-    airborne_ground_counts,
     alert_events,
     current_state_projection,
     parse_aircraft_events,
     regional_metrics,
     split_valid_invalid,
-    with_event_latency,
     with_movement_status,
     with_region_id,
 )
@@ -273,15 +271,6 @@ def write_kafka(batch_df, topic):
 
 
 def read_source_stream(spark, lakehouse):
-    if get_setting("SILVER_SOURCE", "bronze").lower() == "kafka":
-        return (
-            spark.readStream.format("kafka")
-            .option("kafka.bootstrap.servers", get_setting("KAFKA_BOOTSTRAP_SERVERS", "localhost:9092"))
-            .option("subscribe", get_setting("KAFKA_STATE_TOPIC", "aircraft-state-events"))
-            .option("startingOffsets", "latest")
-            .load()
-        )
-
     return (
         spark.readStream.schema(BRONZE_SCHEMA)
         .parquet(f"{lakehouse}/bronze/aircraft_states")
@@ -315,15 +304,12 @@ def prepare_movement_data(valid_df):
     return (
         valid_df.dropDuplicates(["event_id"])
         .transform(with_movement_status)
-        .transform(with_event_latency)
         .transform(with_region_id)
     )
 
 
 def write_alerts(movement_df):
     alerts = alert_events(movement_df)
-    kafka_rows = alerts.select(col("icao24").alias("key"), to_json(struct("*")).alias("value"))
-    write_kafka(kafka_rows, get_setting("KAFKA_ALERT_TOPIC", "aircraft-operational-alerts"))
     write_jdbc(alerts, "aircraft_alerts")
 
 
@@ -344,7 +330,6 @@ def create_batch_processor(lakehouse):
         movement_df.write.mode("append").parquet(silver_path)
         upsert_current_state(current_state_projection(movement_df))
         upsert_regional_metrics(affected_regional_metrics(movement_df, silver_path))
-        airborne_ground_counts(movement_df).write.mode("append").parquet(f"{lakehouse}/gold/airborne_ground_count")
 
         write_alerts(movement_df)
 

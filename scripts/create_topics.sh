@@ -10,7 +10,6 @@ if ! command -v "$KAFKA_TOPICS_BIN" >/dev/null 2>&1; then
 fi
 TOPICS=(
   "${KAFKA_STATE_TOPIC:-aircraft-state-events}"
-  "${KAFKA_ALERT_TOPIC:-aircraft-operational-alerts}"
   "${KAFKA_DEAD_LETTER_TOPIC:-aircraft-dead-letter-events}"
 )
 

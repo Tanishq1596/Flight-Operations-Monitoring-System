@@ -66,10 +66,6 @@ def with_movement_status(df):
     )
 
 
-def with_event_latency(df):
-    return df.withColumn("event_latency_seconds", col("observed_at").cast("long") - col("event_time").cast("long"))
-
-
 def load_regions(config_path="config/regions.json"):
     with Path(config_path).open("r", encoding="utf-8") as handle:
         return json.load(handle)["zones"]
@@ -120,14 +116,6 @@ def regional_metrics(df):
             "average_altitude_m",
             "maximum_altitude_m",
         )
-    )
-
-
-def airborne_ground_counts(df):
-    return (
-        df.groupBy(window("event_time", "5 minutes"), "on_ground")
-        .agg(approx_count_distinct("icao24").alias("aircraft_count"))
-        .select(col("window.start").alias("window_start"), col("window.end").alias("window_end"), "on_ground", "aircraft_count")
     )
 
 
