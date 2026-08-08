@@ -26,8 +26,6 @@ flowchart LR
     F --> G[(Silver Parquet)]
     F --> I[(Gold PostgreSQL)]
     I --> J[Grafana]
-    G --> K[Optional Daily Spark Summary]
-    K --> I
 ```
 
 ## What It Does
@@ -43,7 +41,6 @@ flowchart LR
 - Recomputes affected five-minute windows from deduplicated Silver data.
 - Upserts current aircraft state, regional metrics, alerts, and movement transitions into PostgreSQL.
 - Serves a nine-panel Grafana dashboard with 10-second refresh.
-- Supports an optional, idempotent daily summary Spark job that can be run on demand.
 
 ## Processing Layers
 
@@ -59,7 +56,6 @@ The serving database contains:
 - `regional_airspace_metrics`: aircraft count and speed/altitude metrics per five-minute window
 - `aircraft_alerts`: stale signal, missing position, and unusual vertical-rate alerts
 - `aircraft_transitions`: possible takeoff and landing transitions
-- `daily_airspace_summary`: daily observations, distinct aircraft, average velocity, and average altitude
 
 ## Local Validation
 
@@ -145,12 +141,6 @@ Rebuild derived regional metrics from deduplicated Silver data when required:
 ./scripts/rebuild_regional_metrics.sh
 ```
 
-Build a daily summary manually:
-
-```bash
-./scripts/run_daily_airspace_summary.sh 2026-07-28
-```
-
 ## Project Structure
 
 ```text
@@ -159,7 +149,7 @@ config/                Geographic region definitions
 grafana/               Dashboard and datasource provisioning
 scripts/               Setup, start, stop, and maintenance commands
 spark/common/          Shared schemas and transformations
-spark/jobs/            Bronze, Silver/Gold, and daily Spark jobs
+spark/jobs/            Bronze and Silver/Gold streaming jobs
 sql/                   PostgreSQL schema and migration
 ```
 

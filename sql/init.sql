@@ -43,15 +43,6 @@ CREATE TABLE IF NOT EXISTS aircraft_transitions (
     observed_at TIMESTAMPTZ NOT NULL
 );
 
-CREATE TABLE IF NOT EXISTS daily_airspace_summary (
-    summary_date DATE PRIMARY KEY,
-    total_observations BIGINT NOT NULL DEFAULT 0,
-    distinct_aircraft BIGINT NOT NULL DEFAULT 0,
-    average_velocity_mps DOUBLE PRECISION,
-    average_altitude_m DOUBLE PRECISION,
-    generated_at TIMESTAMPTZ NOT NULL DEFAULT now()
-);
-
 CREATE INDEX IF NOT EXISTS idx_current_aircraft_region ON current_aircraft_state(region_id);
 CREATE INDEX IF NOT EXISTS idx_alerts_time ON aircraft_alerts(alert_time DESC);
 CREATE INDEX IF NOT EXISTS idx_metrics_window ON regional_airspace_metrics(window_start DESC);
